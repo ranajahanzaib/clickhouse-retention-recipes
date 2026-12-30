@@ -1,0 +1,30 @@
+{
+  "id": "balanced-retention",
+  "version": "1.0.0",
+  "supported_versions": [
+    "26.8.70.13"
+  ],
+  "description": "Balanced retention",
+  "hot_days": 7,
+  "warm_days": 23,
+  "cold_days": 60,
+  "delete_days": 90,
+  "volumes": [
+    "hot",
+    "warm",
+    "cold"
+  ],
+  "configuration": "tiered",
+  "behavior": "Move by event age; delete at final threshold",
+  "limitations": "Background part merges and capacity pressure affect placement and timing.",
+  "tests": [
+    "placement",
+    "expiration",
+    "restore"
+  ],
+  "disks": [
+    "hot",
+    "warm",
+    "cold"
+  ]
+}

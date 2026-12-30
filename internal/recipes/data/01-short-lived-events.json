@@ -1,0 +1,30 @@
+{
+  "id": "short-lived-events",
+  "version": "1.0.0",
+  "supported_versions": [
+    "26.8.70.13"
+  ],
+  "description": "Short lived events",
+  "hot_days": 3,
+  "warm_days": 11,
+  "cold_days": 16,
+  "delete_days": 30,
+  "volumes": [
+    "hot",
+    "warm",
+    "cold"
+  ],
+  "configuration": "tiered",
+  "behavior": "Move by event age; delete at final threshold",
+  "limitations": "Background part merges and capacity pressure affect placement and timing.",
+  "tests": [
+    "placement",
+    "expiration",
+    "restore"
+  ],
+  "disks": [
+    "hot",
+    "warm",
+    "cold"
+  ]
+}

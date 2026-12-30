@@ -1,0 +1,30 @@
+{
+  "id": "long-term-archive",
+  "version": "1.0.0",
+  "supported_versions": [
+    "26.8.70.13"
+  ],
+  "description": "Long term archive",
+  "hot_days": 30,
+  "warm_days": 60,
+  "cold_days": 275,
+  "delete_days": 365,
+  "volumes": [
+    "hot",
+    "warm",
+    "cold"
+  ],
+  "configuration": "tiered",
+  "behavior": "Move by event age; delete at final threshold",
+  "limitations": "Background part merges and capacity pressure affect placement and timing.",
+  "tests": [
+    "placement",
+    "expiration",
+    "restore"
+  ],
+  "disks": [
+    "hot",
+    "warm",
+    "cold"
+  ]
+}
