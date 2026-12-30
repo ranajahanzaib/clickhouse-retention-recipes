@@ -1,0 +1,30 @@
+name: R2 verification
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  r2:
+    environment: r2-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.5"
+      - name: Start isolated R2 server and verify
+        env:
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          case "$R2_ENDPOINT" in https://*) ;; *) exit 1 ;; esac
+          test -n "$R2_ENDPOINT" && test -n "$R2_ACCESS_KEY_ID" && test -n "$R2_SECRET_ACCESS_KEY"
+          docker run -d --label retention.disposable=true --name retention-r2 -p 127.0.0.1:8123:8123 -e CLICKHOUSE_USER=retention -e CLICKHOUSE_PASSWORD=local-only -e R2_ENDPOINT -e R2_ACCESS_KEY_ID -e R2_SECRET_ACCESS_KEY -v "$PWD/configs/r2/storage.xml:/etc/clickhouse-server/config.d/retention.xml:ro" clickhouse/clickhouse-server:26.8.70.13@sha256:1412fa78a67352fd3d919534800ae3323ea40019e70c7a834a25930de89c082b
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8123/ping >/dev/null; then break; fi
+            sleep 2
+          done
+          RETENTION_REQUIRE_REMOTE=1 CLICKHOUSE_TEST=1 CLICKHOUSE_USER=retention CLICKHOUSE_PASSWORD=local-only go test -count=1 -timeout 15m ./tests/integration
+          CONFIRM_R2_FAILURE_DRILL=1 sh scripts/r2-failure-drill.sh
+      - if: always()
+        run: docker rm -f retention-r2 || true

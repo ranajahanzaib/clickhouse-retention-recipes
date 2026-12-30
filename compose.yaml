@@ -1,0 +1,29 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:26.8.70.13@sha256:1412fa78a67352fd3d919534800ae3323ea40019e70c7a834a25930de89c082b
+    ports:
+      - "127.0.0.1:8123:8123"
+    environment:
+      CLICKHOUSE_USER: retention
+      CLICKHOUSE_PASSWORD: local-only
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - ./configs/local/storage.xml:/etc/clickhouse-server/config.d/retention.xml:ro
+      - clickhouse-data:/var/lib/clickhouse
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "clickhouse-client",
+          "--user",
+          "retention",
+          "--password",
+          "local-only",
+          "--query",
+          "SELECT 1",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+volumes:
+  clickhouse-data:
